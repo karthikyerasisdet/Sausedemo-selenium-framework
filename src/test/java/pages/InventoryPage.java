@@ -42,27 +42,60 @@ public class InventoryPage extends BasePage{
     public void addToCart(String productName){
 
         WebElement targetCard = findProductCard(productName);
-        wait.until(ExpectedConditions.elementToBeClickable(targetCard.findElement(addToCart))).click();
+        WebElement addBtn = wait.until(d -> {
+            List<WebElement> buttons = targetCard.findElements(addToCart);
+            if(!buttons.isEmpty() && buttons.getFirst().isDisplayed() && buttons.getFirst().isEnabled()){
+                return buttons.getFirst();
+            }
+            return null;
+        });
+        addBtn.click();
     }
 
-    public boolean isRemoveVisible(String productName){
-
+    public boolean isRemoveVisible(String productName) {
         WebElement targetCard = findProductCard(productName);
-        return wait.until(ExpectedConditions.visibilityOf(targetCard.findElement(remove))).isDisplayed();
+        try {
+            return wait.until(d -> {
+                List<WebElement> buttons = targetCard.findElements(remove);
+                return !buttons.isEmpty() && buttons.getFirst().isDisplayed();
+            });
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
 
-    public int getCartBadgeCount(){
+    public int getCartBadgeCount() {
         List<WebElement> cartItems = driver.findElements(shoppingCartBadge);
-        if(cartItems.isEmpty()){
+        if (cartItems.isEmpty()) {
             return 0;
         }
-        return Integer.parseInt(cartItems.getFirst().getText());
+        return Integer.parseInt(cartItems.getFirst().getText().trim());
+    }
+
+    public boolean waitForCartBadgeCount(int expectedCount) {
+        try {
+            return wait.until(d -> getCartBadgeCount() == expectedCount);
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public CartPage goToCart(){
 
         wait.until(ExpectedConditions.elementToBeClickable(cartButton)).click();
         return new CartPage(driver);
+    }
+
+    public void removeFromCart(String productName) {
+        WebElement targetCard = findProductCard(productName);
+        WebElement removeButton = wait.until(d -> {
+            List<WebElement> buttons = targetCard.findElements(remove);
+            if (!buttons.isEmpty() && buttons.getFirst().isDisplayed() && buttons.getFirst().isEnabled()) {
+                return buttons.getFirst();
+            }
+            return null;
+        });
+        removeButton.click();
     }
 }

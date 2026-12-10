@@ -30,12 +30,20 @@ public class InventoryTest extends BaseTest {
     }
 
     @Test
-    public void testCartBadgeCount(){
+    public void testCartBadgeUpdates() {
+        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 0, "Cart should start empty");
 
-        Assert.assertTrue(inventoryPage.getPageHeader().contains("Products"),"Page not redirected to Inventory page from Login page");
         inventoryPage.addToCart("Sauce Labs Backpack");
+        Assert.assertTrue(inventoryPage.waitForCartBadgeCount(1), "Badge did not update to 1 after adding first item");
 
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 1, "Cart Badge not in sync with Add to cart btn");
+        inventoryPage.addToCart("Sauce Labs Bike Light");
+        Assert.assertTrue(inventoryPage.waitForCartBadgeCount(2), "Badge did not increment to 2 after adding second item");
+
+        inventoryPage.removeFromCart("Sauce Labs Backpack");
+        Assert.assertTrue(inventoryPage.waitForCartBadgeCount(1), "Badge did not decrement to 1 after removing one item");
+
+        inventoryPage.removeFromCart("Sauce Labs Bike Light");
+        Assert.assertTrue(inventoryPage.waitForCartBadgeCount(0), "Badge did not disappear after removing all items");
     }
 
 }
